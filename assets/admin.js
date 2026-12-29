@@ -305,11 +305,10 @@ function renderUsers() {
     const earned = (u.rewardUntil || 0) > now;
     if (f === "verified" && !verifiedSet.has(u.id)) return false;
     if (f === "premium" && !(u.premium || earned)) return false;
-    if (f === "uploads" && !(u.uploads > 0)) return false;
     return !q || [u.name, u.email, semLabel(u.sem)].join(" ").toLowerCase().includes(q);
   });
   $("user-count").textContent = `${list.length} of ${users.length}`;
-  $("users").innerHTML = `<tr><th>Student</th><th>Email</th><th>Class</th><th>Verified</th><th>Premium</th><th>Uploads</th><th>Invites</th><th>App</th><th>First seen</th><th>Last seen</th><th></th></tr>` +
+  $("users").innerHTML = `<tr><th>Student</th><th>Email</th><th>Class</th><th>Verified</th><th>Premium</th><th>Invites</th><th>App</th><th>First seen</th><th>Last seen</th><th></th></tr>` +
     list.map((u) => {
       const earned = (u.rewardUntil || 0) > now;
       const prem = u.premium ? "⭐ Paid" : earned ? `⭐ Earned (to ${new Date(u.rewardUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short" })})` : "—";
@@ -319,7 +318,7 @@ function renderUsers() {
         <td>${esc(semLabel(u.sem) || "—")}</td>
         <td>${verifiedSet.has(u.id) ? '<span class="ok">✓</span>' : "—"}</td>
         <td>${esc(prem)}</td>
-        <td>${u.uploads || 0}</td><td>${u.invites || 0}</td><td>${esc(u.app || "")}</td>
+        <td>${u.invites || 0}</td><td>${esc(u.app || "")}</td>
         <td>${esc(when(u.first))}</td><td>${esc(when(u.seen))}</td>
         <td>${bans.has(u.id) ? '<button class="btn btn-sm btn-ghost" data-act="unban">Unban</button>' : '<button class="btn btn-sm btn-bad" data-act="ban">Ban from chat</button>'}</td>
       </tr>`;
