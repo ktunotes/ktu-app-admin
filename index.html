@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KTUNotes App Admin</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">KTU</span> KTUNotes <b>App Admin</b></div>
+  <div id="who" class="who"></div>
+</header>
+
+<main id="gate" class="gate">
+  <h1>App admin</h1>
+  <p>Chat moderation, student verification and app tools for KTUNotes. Sign in with an admin Google account.</p>
+  <button id="signin" class="btn">Sign in with Google</button>
+  <p id="denied" class="bad" hidden>This account isn't an admin. Sign in with ktunotes.in@gmail.com or athulps.in@gmail.com.</p>
+</main>
+
+<div id="console" hidden>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="reports">Reports <span class="pill" id="n-reports">·</span></button>
+    <button data-tab="chat">Chat rooms</button>
+    <button data-tab="verify">Verifications <span class="pill" id="n-verify">·</span></button>
+    <button data-tab="bans">Bans <span class="pill" id="n-bans">·</span></button>
+    <button data-tab="groups">Groups <span class="pill" id="n-groups">·</span></button>
+    <button data-tab="links">Website &amp; tools</button>
+  </nav>
+
+  <section id="tab-overview" class="tab on">
+    <div class="cards" id="stats"></div>
+    <p class="meta">Live data from Firebase (project ktunotes-app). Premium subscriptions are in Play Console; uploads, alerts and push notifications are in WordPress — see <a href="#" data-goto="links">Website &amp; tools</a>.</p>
+  </section>
+
+  <section id="tab-reports" class="tab">
+    <h2>Reported messages</h2>
+    <p class="meta">Delete the message, ban the sender, or dismiss the report. Deleting a message removes it for everyone.</p>
+    <div id="reports" class="list"></div>
+  </section>
+
+  <section id="tab-chat" class="tab">
+    <h2>Chat rooms</h2>
+    <div class="row">
+      <select id="room-kind">
+        <option value="ktu">KTU-wide room</option>
+        <option value="sem">Semester room…</option>
+      </select>
+      <span id="sem-pick" hidden>
+        <select id="room-scheme"><option>2024</option><option>2019</option></select>
+        <select id="room-sem"><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option><option>S7</option><option>S8</option></select>
+        <input id="room-branch" list="branches" value="CSE" size="8" aria-label="Branch code">
+        <datalist id="branches"><option>CSE</option><option>ECE</option><option>EEE</option><option>ME</option><option>CE</option><option>IT</option><option>CSAIML</option><option>CSDS</option><option>AIDS</option><option>EI</option></datalist>
+      </span>
+      <button id="room-open" class="btn btn-sm">Open</button>
+    </div>
+    <p id="room-title" class="meta"></p>
+    <div id="msgs" class="list"></div>
+  </section>
+
+  <section id="tab-verify" class="tab">
+    <h2>Student verification</h2>
+    <p class="meta">Requests from the app and from campus.ktunotes.in. The ID photo is deleted as soon as you verify or reject.</p>
+    <div id="verify" class="list"></div>
+  </section>
+
+  <section id="tab-bans" class="tab">
+    <h2>Banned from chat</h2>
+    <p class="meta">Banned students can still read but can't send messages. Unban to let them chat again.</p>
+    <div id="bans" class="list"></div>
+  </section>
+
+  <section id="tab-groups" class="tab">
+    <h2>Private groups</h2>
+    <div id="groups" class="list"></div>
+  </section>
+
+  <section id="tab-links" class="tab">
+    <h2>Website &amp; tools</h2>
+    <div class="links">
+      <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_submission" target="_blank" rel="noopener"><b>Notes uploads</b><span>Approve uploads (each approved app upload = 7 Premium days for the student)</span></a>
+      <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_notification" target="_blank" rel="noopener"><b>KTU alerts &amp; push</b><span>Publishing an alert sends a push to the app</span></a>
+      <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_app_msg" target="_blank" rel="noopener"><b>App messages</b><span>Send a message to all app users or one semester</span></a>
+      <a class="lnk" href="https://ktunotes.in/wp-admin/tools.php?page=ktu-timetable-manager" target="_blank" rel="noopener"><b>Exam timetable</b><span>Feeds the app's exam countdown and reminders</span></a>
+      <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_subject&amp;page=ktu-subject-dashboard" target="_blank" rel="noopener"><b>Subject dashboard</b><span>Notes, syllabus and question paper links</span></a>
+      <a class="lnk" href="https://campus.ktunotes.in/admin" target="_blank" rel="noopener"><b>Campus admin</b><span>College reviews</span></a>
+      <a class="lnk" href="https://play.google.com/console/u/0/developers/5481290739818325889/app/4975016844695896031/app-dashboard" target="_blank" rel="noopener"><b>Play Console</b><span>Releases, installs, ratings, subscriptions</span></a>
+      <a class="lnk" href="https://github.com/ktunotes/ktunotesapp/actions/workflows/build.yml" target="_blank" rel="noopener"><b>Build the app</b><span>GitHub Actions: new version for Play</span></a>
+      <a class="lnk" href="https://console.firebase.google.com/project/ktunotes-app/firestore" target="_blank" rel="noopener"><b>Firebase console</b><span>Database, rules, sign-ins</span></a>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>
