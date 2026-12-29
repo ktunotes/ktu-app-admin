@@ -39,3 +39,10 @@ select,input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var
 .lnk{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--text)}
 .lnk b{display:block;color:var(--blue)}.lnk span{color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}
+
+.tablewrap{overflow-x:auto;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table.users{border-collapse:collapse;width:100%;font-size:13px}
+table.users th,table.users td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.users th{color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--card)}
+table.users img{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.ok{color:#15803D;font-weight:700}

@@ -46,6 +46,7 @@ onAuthStateChanged(auth, async (u) => {
   try { colleges = await fetch("https://campus.ktunotes.in/data/colleges.json").then((r) => r.json()); } catch { colleges = []; }
   await loadBans();
   loadOverview();
+  loadUsers();
   loadReports();
   loadVerifications();
   loadGroups();
@@ -63,7 +64,8 @@ document.addEventListener("click", (e) => { const a = e.target.closest("[data-go
 /* ── Overview ─────────────────────────────────────────────── */
 async function count(q) { try { return (await getCountFromServer(q)).data().count; } catch { return "—"; } }
 async function loadOverview() {
-  const [verified, pending, reports, banned, groups] = await Promise.all([
+  const [people, verified, pending, reports, banned, groups] = await Promise.all([
+    count(collection(db, "profiles")),
     count(query(collection(db, "members"), where("verified", "==", true))),
     count(collection(db, "verifications")),
     count(collection(db, "chatReports")),
@@ -72,6 +74,7 @@ async function loadOverview() {
   ]);
   const card = (n, label, tab) => `<div class="stat" data-goto="${tab}"><b>${esc(n)}</b><span>${esc(label)}</span></div>`;
   $("stats").innerHTML =
+    card(people, "Signed-in app users", "users") +
     card(verified, "Verified students", "verify") +
     card(pending, "Waiting for verification", "verify") +
     card(reports, "Open chat reports", "reports") +
@@ -276,3 +279,57 @@ async function loadGroups() {
     };
   });
 }
+
+/* ── Users (profiles written by the app) ──────────────────── */
+let users = [];
+let verifiedSet = new Set();
+const semLabel = (t) => { const m = /^sem_(\d+)_(S\d)_([A-Z]+)$/.exec(t || ""); return m ? `${m[2]} ${m[3]} (${m[1]})` : ""; };
+async function loadUsers() {
+  $("users").innerHTML = `<tr><td class="meta">Loading…</td></tr>`;
+  try {
+    const [ps, ms] = await Promise.all([
+      getDocs(query(collection(db, "profiles"), orderBy("seen", "desc"), limit(1000))),
+      getDocs(query(collection(db, "members"), where("verified", "==", true))),
+    ]);
+    verifiedSet = new Set(ms.docs.map((d) => d.id));
+    users = ps.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (e) { $("users").innerHTML = `<tr><td class="empty">Couldn't load users: ${esc(e.code || e.message)}</td></tr>`; return; }
+  $("n-users").textContent = users.length;
+  renderUsers();
+}
+function renderUsers() {
+  const q = $("user-q").value.trim().toLowerCase();
+  const f = $("user-f").value;
+  const now = Date.now();
+  const list = users.filter((u) => {
+    const earned = (u.rewardUntil || 0) > now;
+    if (f === "verified" && !verifiedSet.has(u.id)) return false;
+    if (f === "premium" && !(u.premium || earned)) return false;
+    if (f === "uploads" && !(u.uploads > 0)) return false;
+    return !q || [u.name, u.email, semLabel(u.sem)].join(" ").toLowerCase().includes(q);
+  });
+  $("user-count").textContent = `${list.length} of ${users.length}`;
+  $("users").innerHTML = `<tr><th>Student</th><th>Email</th><th>Class</th><th>Verified</th><th>Premium</th><th>Uploads</th><th>Invites</th><th>App</th><th>First seen</th><th>Last seen</th><th></th></tr>` +
+    list.map((u) => {
+      const earned = (u.rewardUntil || 0) > now;
+      const prem = u.premium ? "⭐ Paid" : earned ? `⭐ Earned (to ${new Date(u.rewardUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short" })})` : "—";
+      return `<tr data-id="${esc(u.id)}">
+        <td>${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : ""}${esc(u.name || "—")}${bans.has(u.id) ? ' <span class="tag ban">banned</span>' : ""}</td>
+        <td>${u.email ? `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : "—"}</td>
+        <td>${esc(semLabel(u.sem) || "—")}</td>
+        <td>${verifiedSet.has(u.id) ? '<span class="ok">✓</span>' : "—"}</td>
+        <td>${esc(prem)}</td>
+        <td>${u.uploads || 0}</td><td>${u.invites || 0}</td><td>${esc(u.app || "")}</td>
+        <td>${esc(when(u.first))}</td><td>${esc(when(u.seen))}</td>
+        <td>${bans.has(u.id) ? '<button class="btn btn-sm btn-ghost" data-act="unban">Unban</button>' : '<button class="btn btn-sm btn-bad" data-act="ban">Ban from chat</button>'}</td>
+      </tr>`;
+    }).join("");
+  $("users").querySelectorAll("button[data-act]").forEach((b) => (b.onclick = async () => {
+    const id = b.closest("tr").dataset.id;
+    const u = users.find((x) => x.id === id);
+    if (b.dataset.act === "ban") await ban(id, u.name); else await unban(id);
+    renderUsers();
+  }));
+}
+$("user-q").oninput = renderUsers;
+$("user-f").onchange = renderUsers;
