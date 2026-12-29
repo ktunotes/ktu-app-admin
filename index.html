@@ -24,6 +24,7 @@
 <div id="console" hidden>
   <nav class="tabs" id="tabs">
     <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="users">Users <span class="pill" id="n-users">·</span></button>
     <button data-tab="reports">Reports <span class="pill" id="n-reports">·</span></button>
     <button data-tab="chat">Chat rooms</button>
     <button data-tab="verify">Verifications <span class="pill" id="n-verify">·</span></button>
@@ -35,6 +36,17 @@
   <section id="tab-overview" class="tab on">
     <div class="cards" id="stats"></div>
     <p class="meta">Live data from Firebase (project ktunotes-app). Premium subscriptions are in Play Console; uploads, alerts and push notifications are in WordPress — see <a href="#" data-goto="links">Website &amp; tools</a>.</p>
+  </section>
+
+  <section id="tab-users" class="tab">
+    <h2>App users</h2>
+    <p class="meta">Students who signed in to the app (v112 or newer). Updated when they open the app, at most once a day. Only admins can see this.</p>
+    <div class="row">
+      <input id="user-q" type="search" placeholder="Search name, email or class" size="30" aria-label="Search users">
+      <select id="user-f"><option value="">Everyone</option><option value="verified">Verified students</option><option value="premium">Premium (paid or earned)</option><option value="uploads">Have approved uploads</option></select>
+      <span id="user-count" class="meta"></span>
+    </div>
+    <div class="tablewrap"><table class="users" id="users"></table></div>
   </section>
 
   <section id="tab-reports" class="tab">
