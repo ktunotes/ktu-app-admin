@@ -1,0 +1,41 @@
+:root{--navy:#0B1B3F;--blue:#2563EB;--amber:#FBBF24;--bg:#F4F6FB;--card:#fff;--text:#111827;--muted:#6B7280;--bad:#DC2626;--line:#E5E7EB}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#131C2E;--text:#E5E7EB;--muted:#9CA3AF;--line:#24304A}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--blue)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;padding:12px clamp(14px,3vw,32px);position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:17px}.brand b{color:var(--amber)}
+.logo{display:inline-block;background:var(--amber);color:var(--navy);font-weight:900;border-radius:8px;padding:2px 7px;margin-right:6px;font-size:13px}
+.who{font-size:13px;display:flex;gap:10px;align-items:center}.who button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.gate{max-width:520px;margin:12vh auto;padding:28px;background:var(--card);border-radius:18px;text-align:center;box-shadow:0 6px 24px #0001}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-sm{padding:6px 12px;font-size:13px}
+.btn-bad{background:var(--bad)}.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.bad{color:var(--bad)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px clamp(14px,3vw,32px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:4}
+.tabs button{border:0;background:none;color:var(--muted);font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:14px}
+.tabs button.on{background:var(--navy);color:#fff}
+.pill{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--amber);color:#1F1300;font-size:11px;margin-left:2px}
+.tab{display:none;padding:18px clamp(14px,3vw,32px) 40px}.tab.on{display:block}
+h2{margin:0 0 6px;font-size:20px}
+.meta{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);cursor:pointer}
+.stat b{display:block;font-size:30px;line-height:1.1}.stat span{color:var(--muted);font-size:13px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.item .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.item .nm{font-weight:800}.item .sm{color:var(--muted);font-size:12px}
+.item .body{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.item img.thumb{max-width:220px;max-height:220px;border-radius:10px;display:block;margin:6px 0}
+.item img.id{max-width:100%;max-height:420px;border-radius:10px;display:block;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+select,input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:#FEF3C7;color:#92400E}
+.tag.ban{background:#FEE2E2;color:#991B1B}
+.empty{color:var(--muted);padding:20px;text-align:center;background:var(--card);border-radius:14px;border:1px dashed var(--line)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.lnk{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--text)}
+.lnk b{display:block;color:var(--blue)}.lnk span{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}
