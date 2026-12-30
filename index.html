@@ -30,6 +30,7 @@
     <button data-tab="verify">Verifications <span class="pill" id="n-verify">·</span></button>
     <button data-tab="bans">Bans <span class="pill" id="n-bans">·</span></button>
     <button data-tab="groups">Groups <span class="pill" id="n-groups">·</span></button>
+    <button data-tab="messages">Messages</button>
     <button data-tab="links">Website &amp; tools</button>
   </nav>
 
@@ -91,12 +92,30 @@
     <div id="groups" class="list"></div>
   </section>
 
+  <section id="tab-messages" class="tab">
+    <h2>Messages to app users</h2>
+    <p class="meta">Shows in the app's Messages inbox right away. Phones also get a notification the next time the app checks (a few times a day).</p>
+    <form id="msg-form" class="item">
+      <label>Title<input id="msg-title" maxlength="80" required placeholder="S4 notes are up"></label>
+      <label>Message<textarea id="msg-body" maxlength="500" rows="3" required placeholder="Modules 1–4 for all S4 branches are now in the app."></textarea></label>
+      <label>Link (optional)<input id="msg-url" type="url" maxlength="300" placeholder="https://ktunotes.in/…"></label>
+      <div class="row">
+        <label>Send to<select id="msg-to"><option value="all">Everyone</option><option value="class">One class…</option></select></label>
+        <span id="msg-class" hidden>
+          <select id="msg-scheme"></select> <select id="msg-sem"></select> <select id="msg-branch"></select>
+        </span>
+      </div>
+      <div class="row"><button class="btn" type="submit" id="msg-send">Send message</button></div>
+    </form>
+    <h2>Sent</h2>
+    <div id="msgs" class="list"></div>
+  </section>
+
   <section id="tab-links" class="tab">
     <h2>Website &amp; tools</h2>
     <div class="links">
       <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_submission" target="_blank" rel="noopener"><b>Notes uploads</b><span>Approve notes students uploaded from the website and the app</span></a>
       <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_notification" target="_blank" rel="noopener"><b>KTU alerts &amp; push</b><span>Publishing an alert sends a push to the app</span></a>
-      <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_app_msg" target="_blank" rel="noopener"><b>App messages</b><span>Send a message to all app users or one semester</span></a>
       <a class="lnk" href="https://ktunotes.in/wp-admin/tools.php?page=ktu-timetable-manager" target="_blank" rel="noopener"><b>Exam timetable</b><span>Feeds the app's exam countdown and reminders</span></a>
       <a class="lnk" href="https://ktunotes.in/wp-admin/edit.php?post_type=ktu_subject&amp;page=ktu-subject-dashboard" target="_blank" rel="noopener"><b>Subject dashboard</b><span>Notes, syllabus and question paper links</span></a>
       <a class="lnk" href="https://campus.ktunotes.in/admin" target="_blank" rel="noopener"><b>Campus admin</b><span>College reviews</span></a>
