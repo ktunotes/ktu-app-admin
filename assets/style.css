@@ -46,3 +46,10 @@ table.users th,table.users td{padding:8px 10px;border-bottom:1px solid var(--lin
 table.users th{color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--card)}
 table.users img{width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px}
 .ok{color:#15803D;font-weight:700}
+/* Messages form */
+#msg-form{display:grid;gap:10px;margin-bottom:18px}
+#msg-form label{display:grid;gap:4px;font-weight:600;font-size:13px}
+#msg-form .row label{display:inline-grid}
+#msg-form textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);resize:vertical}
+#msg-form input{width:100%;box-sizing:border-box}
+#msg-class select{margin-right:4px}

@@ -50,6 +50,7 @@ onAuthStateChanged(auth, async (u) => {
   loadReports();
   loadVerifications();
   loadGroups();
+  loadMessages();
 });
 
 /* ── Tabs ─────────────────────────────────────────────────── */
@@ -332,3 +333,58 @@ function renderUsers() {
 }
 $("user-q").oninput = renderUsers;
 $("user-f").onchange = renderUsers;
+
+/* ── Messages to app users (Firestore appMessages) ─────────── */
+// to = "all" or a class topic "sem_<scheme>_<S#>_<BRANCH>", the same topic the
+// app builds from the student's chosen class (Selection.topic).
+let msgConfig = { schemes: ["2024", "2019"], semesters: ["S1","S2","S3","S4","S5","S6","S7","S8"], branches: [] };
+async function loadMessages() {
+  try {
+    const c = await fetch("https://ktunotes.in/wp-json/ktunotes/v1/config").then((r) => r.json());
+    if (c && c.branches) msgConfig = c;
+  } catch { /* keep the defaults */ }
+  const opt = (v, l) => `<option value="${esc(v)}">${esc(l ?? v)}</option>`;
+  $("msg-scheme").innerHTML = msgConfig.schemes.map((v) => opt(v)).join("");
+  $("msg-sem").innerHTML = msgConfig.semesters.map((v) => opt(v)).join("");
+  $("msg-branch").innerHTML = msgConfig.branches.map((b) => opt(b.code, b.label || b.code)).join("");
+  $("msg-to").onchange = () => { $("msg-class").hidden = $("msg-to").value !== "class"; };
+  await listMessages();
+}
+function msgTopic() {
+  if ($("msg-to").value !== "class") return "all";
+  const digits = (v) => String(v).replace(/\D/g, "");
+  const alnum = (v) => String(v).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return `sem_${digits($("msg-scheme").value)}_${alnum($("msg-sem").value)}_${alnum($("msg-branch").value)}`;
+}
+async function listMessages() {
+  const box = $("msgs");
+  try {
+    const snap = await getDocs(query(collection(db, "appMessages"), orderBy("n", "desc"), limit(50)));
+    if (snap.empty) { box.innerHTML = `<p class="empty">No messages sent yet.</p>`; return; }
+    box.innerHTML = snap.docs.map((d) => { const m = d.data(); return `<div class="item" data-id="${esc(d.id)}">
+      <div class="hd"><span class="nm">${esc(m.title)}</span><span class="sm">${esc(new Date((m.n || 0) * 1000).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))} · ${esc(m.to === "all" ? "Everyone" : (semLabel(m.to) || m.to))}</span></div>
+      <div class="bd">${esc(m.body)}${m.url ? `<br><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.url)}</a>` : ""}</div>
+      <div class="row"><button class="btn btn-sm btn-ghost" data-del>Delete</button></div></div>`; }).join("");
+    box.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+      const id = b.closest(".item").dataset.id;
+      if (!confirm("Delete this message? It disappears from everyone's inbox.")) return;
+      try { await deleteDoc(doc(db, "appMessages", id)); toast("Deleted."); listMessages(); } catch (e) { fail(e); }
+    }));
+  } catch (e) { box.innerHTML = `<p class="empty">Couldn't load messages.</p>`; fail(e); }
+}
+$("msg-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = $("msg-title").value.trim(), body = $("msg-body").value.trim(), url = $("msg-url").value.trim();
+  if (!title || !body) return;
+  if (url && !url.startsWith("https://")) { toast("The link must start with https://"); return; }
+  const to = msgTopic();
+  const who = to === "all" ? "every app user" : (semLabel(to) || to);
+  if (!confirm(`Send "${title}" to ${who}?`)) return;
+  $("msg-send").disabled = true;
+  try {
+    await setDoc(doc(collection(db, "appMessages")), { title, body, url, to, n: Math.floor(Date.now() / 1000), at: serverTimestamp(), by: auth.currentUser.uid });
+    $("msg-form").reset(); $("msg-class").hidden = true;
+    toast("Sent."); listMessages();
+  } catch (err) { fail(err); }
+  $("msg-send").disabled = false;
+};
